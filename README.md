@@ -20,24 +20,4 @@ Dashboard interativo que analisa as consequências econômicas do conflito no Ir
 - Statsmodels (Holt-Winters)
 - SQLite
 
-## Como executar
-
-### 1. Clone o repositório
-```bash
-git clone https://github.com/seuusuario/consequencias-financeiras-guerra-ira.git
-cd consequencias-financeiras-guerra-ira
-
-
-### 2. Instale as dependênciasbash
-```bash
-pip install -r requirements.txt
-
-### 3. Execute o dashboardbash
-```bash
-streamlit run streamlit_app.py
-
-
-
-# Licença
-    Projeto desenvolvido para fins educacionais e de análise financeira.
 
