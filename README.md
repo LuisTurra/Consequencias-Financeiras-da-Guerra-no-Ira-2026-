@@ -27,13 +27,14 @@ Dashboard interativo que analisa as consequências econômicas do conflito no Ir
 git clone https://github.com/seuusuario/consequencias-financeiras-guerra-ira.git
 cd consequencias-financeiras-guerra-ira
 
+
 ### 2. Instale as dependênciasbash
-    ```bash
-    pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
 
 ### 3. Execute o dashboardbash
-    ```bash
-    streamlit run streamlit_app.py
+```bash
+streamlit run streamlit_app.py
 
 
 
