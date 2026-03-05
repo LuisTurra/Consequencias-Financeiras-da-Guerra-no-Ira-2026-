@@ -6,6 +6,7 @@ import plotly.express as px
 import numpy as np
 import sqlite3
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
+import time  # ← só para evitar rate limit do Yahoo
 
 # Configuração da Página
 st.set_page_config(page_title="Guerra Irã 2026 - Inteligência Financeira", layout="wide")
@@ -42,6 +43,8 @@ def carregar_dados():
     
     for nome, ticker in tickers.items():
         df = yf.download(ticker, period="120d", progress=False)
+        time.sleep(1.3)  # ← correção do Rate Limit
+        
         if not df.empty:
             df = df['Close'].squeeze().dropna()
             current[nome] = round(float(df.iloc[-1]), 2)
@@ -153,10 +156,18 @@ tab1, tab2, tab3 = st.tabs(["🚀 Dashboard Principal", "🇧🇷 Impactos Brasi
 
 with tab1:
     col1, col2, col3, col4 = st.columns(4)
-    with col1: st.metric("Brent (Barril)", f"US$ {current['Brent']}", f"{round(((current['Brent']-pre_guerra['Brent'])/pre_guerra['Brent']*100),1)}%")
-    with col2: st.metric("PETR4", f"R$ {current['PETR4']}", f"{round(((current['PETR4']-pre_guerra['PETR4'])/pre_guerra['PETR4']*100),1)}%")
-    with col3: st.metric("Dólar", f"R$ {current['Dolar']}", f"{round(((current['Dolar']-pre_guerra['Dolar'])/pre_guerra['Dolar']*100),1)}%")
-    with col4: st.metric("Ibovespa", f"{int(current['Ibovespa']):,}".replace(",","."), f"{round(((current['Ibovespa']-pre_guerra['Ibovespa'])/pre_guerra['Ibovespa']*100),1)}%")
+    with col1: 
+        anterior = pre_guerra['Brent']
+        st.metric("Brent (Barril)", f"US$ {current['Brent']}", f"{round(((current['Brent']-anterior)/anterior*100),1) if anterior != 0 else 0}%")
+    with col2: 
+        anterior = pre_guerra['PETR4']
+        st.metric("PETR4", f"R$ {current['PETR4']}", f"{round(((current['PETR4']-anterior)/anterior*100),1) if anterior != 0 else 0}%")
+    with col3: 
+        anterior = pre_guerra['Dolar']
+        st.metric("Dólar", f"R$ {current['Dolar']}", f"{round(((current['Dolar']-anterior)/anterior*100),1) if anterior != 0 else 0}%")
+    with col4: 
+        anterior = pre_guerra['Ibovespa']
+        st.metric("Ibovespa", f"{int(current['Ibovespa']):,}".replace(",","."), f"{round(((current['Ibovespa']-anterior)/anterior*100),1) if anterior != 0 else 0}%")
 
     st.subheader("Evolução Recente")
     ativo_sel = st.selectbox("Selecione o ativo para visualizar:", list(historico.keys()))
