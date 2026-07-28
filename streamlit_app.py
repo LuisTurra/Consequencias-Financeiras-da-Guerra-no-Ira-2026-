@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS impactos_brasil (
 ''')
 
 # ====================== COLETA DE DADOS ======================
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=3600)
 def carregar_dados():
     tickers = {
         'Brent': 'BZ=F',
@@ -42,8 +42,18 @@ def carregar_dados():
     current, pre, hist = {}, {}, {}
     
     for nome, ticker in tickers.items():
-        df = yf.download(ticker, period="120d", progress=False)
-        time.sleep(1.3)  # ← correção do Rate Limit
+        try:
+            df = yf.download(
+                ticker,
+                period="120d",
+                progress=False,
+                auto_adjust=False
+            )
+
+        except Exception as e:
+            st.warning(f"Erro ao baixar {ticker}: {e}")
+            df = pd.DataFrame()
+        time.sleep(3) 
         
         if not df.empty:
             df = df['Close'].squeeze().dropna()
@@ -64,13 +74,13 @@ def processar_previsao(serie):
     # Limpeza
     serie = serie.dropna()
     if len(serie) < 15:
-        return "Dados insuficientes", None
+        return "Dados insuficientes para previsão", pd.DataFrame()
     
     data_limite = pd.to_datetime(DATA_PRE_GUERRA)
     df_pre = serie[serie.index <= data_limite]
     df_pos = serie[serie.index > data_limite]
 
-    # 1. Teste de Acurácia via Backtest (Holt-Winters)
+    # 1. Teste de Acurácia via Backtest
     if len(df_pos) >= 2:
         try:
             modelo_teste = ExponentialSmoothing(df_pre, trend='add').fit()
@@ -207,7 +217,21 @@ with tab3:
         with st.expander(f"Ver Projeção Detalhada: {ativo['nome']}", expanded=True):
             col_info1, col_info2 = st.columns([3, 1])
             with col_info1:
-                st.plotly_chart(plotar_cenarios(historico[ativo['id']], pred, f"Projeção: {ativo['nome']}", ativo['moeda']), use_container_width=True)
+                if pred is not None:
+                    st.plotly_chart(
+                        plotar_cenarios(
+                            historico[ativo['id']],
+                            pred,
+                            f"Projeção: {ativo['nome']}",
+                            ativo['moeda']
+                        ),
+                        width="stretch"
+                    )
+                else:
+                    st.warning(
+                        f"Não foi possível gerar projeção para {ativo['nome']} "
+                        "por falta de dados históricos."
+                    )
             with col_info2:
                 st.write("") 
                 st.write("")
